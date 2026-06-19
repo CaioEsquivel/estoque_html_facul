@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Estoque - Entrada</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #007bff 0%, #00c6ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .card {
+      background: white;
+      width: 420px;
+      max-width: 100%;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .ilustracao {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    p.subtitulo {
+      color: #666;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    a.entrar {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    a.entrar:hover {
+      background: #0056b3;
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: white;
+    }
+
+    footer h1 {
+      font-size: 14px;
+      font-weight: normal;
+      color: white;
+      margin: 4px 0;
+    }
+
+    footer a {
+      color: white;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="ilustracao">
+      <svg width="160" height="120" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="50" width="40" height="40" rx="4" fill="#007bff"/>
+        <rect x="65" y="35" width="40" height="55" rx="4" fill="#00c6ff"/>
+        <rect x="110" y="60" width="30" height="30" rx="4" fill="#007bff"/>
+        <rect x="10" y="90" width="140" height="8" rx="4" fill="#dcdcdc"/>
+        <circle cx="40" cy="40" r="10" fill="#ffc107"/>
+      </svg>
+    </div>
+    <h1>Gestão de Estoque</h1>
+    <p class="subtitulo">Controle os eventos e produtos do seu estoque em um só lugar.</p>
+    <a class="entrar" href="cadastro.html">Entrar</a>
+  </div>
+
+  <footer>
+    <h1>Autor: Caio Henrique Santos Esquivel</h1>
+    <h1><a href="https://formularioesquivel.netlify" target="_blank">formularioesquivel</a></h1>
+  </footer>
+
+</body>
+</html>

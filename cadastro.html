@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Estoque - Cadastro</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      width: 900px;
+      max-width: 100%;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .formulario {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 16px;
+      margin-bottom: 10px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .formulario button {
+      grid-column: span 2;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0,123,255,0.3);
+    }
+
+    input.erro {
+      border-color: #dc3545;
+      box-shadow: 0 0 5px rgba(220,53,69,0.3);
+    }
+
+    .mensagem-erro {
+      color: #dc3545;
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 14px;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .feedback {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .feedback.mostrar {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    tr:hover {
+      background: #eef5ff;
+    }
+
+    .remover {
+      background: #dc3545;
+    }
+
+    .remover:hover {
+      background: #b02a37;
+    }
+
+    footer {
+      width: 900px;
+      max-width: 100%;
+      margin-top: 20px;
+      text-align: center;
+      color: #555;
+    }
+
+    footer h1 {
+      font-size: 14px;
+      font-weight: normal;
+      margin: 4px 0;
+    }
+
+    footer a {
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Gestão de Estoque</h1>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="formulario">
+      <div class="campo">
+        <input type="text" id="evento" placeholder="Nome do Evento">
+        <span class="mensagem-erro" id="erro-evento"></span>
+      </div>
+
+      <div class="campo">
+        <input type="text" id="local" placeholder="Local">
+        <span class="mensagem-erro" id="erro-local"></span>
+      </div>
+
+      <div class="campo">
+        <input type="date" id="data">
+        <span class="mensagem-erro" id="erro-data"></span>
+      </div>
+
+      <div class="campo">
+        <input type="time" id="horario">
+        <span class="mensagem-erro" id="erro-horario"></span>
+      </div>
+
+      <div class="campo">
+        <input type="text" id="participantes" placeholder="Participantes">
+        <span class="mensagem-erro" id="erro-participantes"></span>
+      </div>
+
+      <button onclick="adicionarEvento()">Adicionar</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Evento</th>
+          <th>Local</th>
+          <th>Data</th>
+          <th>Horário</th>
+          <th>Participantes</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaEventos"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <h1>Autor: Caio Henrique Santos Esquivel</h1>
+    <h1><a href="https://formularioesquivel.netlify" target="_blank">formularioesquivel</a></h1>
+
+  </footer>
+
+  <script>
+    let eventos = [];
+
+    const apenasLetras = /^[A-Za-zÀ-ÿ\s]+$/;
+    const apenasNumeros = /^[0-9]+$/;
+
+    function limparErro(campoId) {
+      document.getElementById(campoId).classList.remove("erro");
+      document.getElementById("erro-" + campoId).textContent = "";
+    }
+
+    function mostrarErro(campoId, mensagem) {
+      document.getElementById(campoId).classList.add("erro");
+      document.getElementById("erro-" + campoId).textContent = mensagem;
+    }
+
+    function validarFormulario() {
+      let valido = true;
+
+      const evento = document.getElementById("evento").value.trim();
+      const local = document.getElementById("local").value.trim();
+      const data = document.getElementById("data").value;
+      const horario = document.getElementById("horario").value;
+      const participantes = document.getElementById("participantes").value.trim();
+
+      ["evento", "local", "data", "horario", "participantes"].forEach(limparErro);
+
+      // Campo em branco
+      if (evento === "") {
+        mostrarErro("evento", "Preencha o nome do evento.");
+        valido = false;
+      } else if (!apenasLetras.test(evento)) {
+        mostrarErro("evento", "Use apenas letras neste campo.");
+        valido = false;
+      }
+
+      if (local === "") {
+        mostrarErro("local", "Preencha o local.");
+        valido = false;
+      } else if (!apenasLetras.test(local)) {
+        mostrarErro("local", "Use apenas letras neste campo.");
+        valido = false;
+      }
+
+      if (data === "") {
+        mostrarErro("data", "Preencha a data.");
+        valido = false;
+      }
+
+      if (horario === "") {
+        mostrarErro("horario", "Preencha o horário.");
+        valido = false;
+      }
+
+      if (participantes === "") {
+        mostrarErro("participantes", "Preencha o número de participantes.");
+        valido = false;
+      } else if (!apenasNumeros.test(participantes)) {
+        mostrarErro("participantes", "Use apenas números neste campo.");
+        valido = false;
+      }
+
+      return valido;
+    }
+
+    function adicionarEvento() {
+      if (!validarFormulario()) {
+        return;
+      }
+
+      if (eventos.length >= 10) {
+        mostrarErro("evento", "Máximo de 10 eventos atingido!");
+        return;
+      }
+
+      const evento = document.getElementById("evento").value.trim();
+      const local = document.getElementById("local").value.trim();
+      const data = document.getElementById("data").value;
+      const horario = document.getElementById("horario").value;
+      const participantes = document.getElementById("participantes").value.trim();
+
+      eventos.push({ evento, local, data, horario, participantes });
+
+      atualizarTabela();
+
+      document.getElementById("evento").value = "";
+      document.getElementById("local").value = "";
+      document.getElementById("data").value = "";
+      document.getElementById("horario").value = "";
+      document.getElementById("participantes").value = "";
+
+      exibirFeedback("Produto salvo com sucesso!");
+    }
+
+    function exibirFeedback(mensagem) {
+      const feedback = document.getElementById("feedback");
+      feedback.textContent = mensagem;
+      feedback.classList.add("mostrar");
+
+      setTimeout(() => {
+        feedback.classList.remove("mostrar");
+      }, 2500);
+    }
+
+    function atualizarTabela() {
+      const tabela = document.getElementById("tabelaEventos");
+      tabela.innerHTML = "";
+
+      eventos.forEach((item, index) => {
+        tabela.innerHTML += `
+          <tr>
+            <td>${item.evento}</td>
+            <td>${item.local}</td>
+            <td>${item.data}</td>
+            <td>${item.horario}</td>
+            <td>${item.participantes}</td>
+            <td>
+              <button class="remover" onclick="removerEvento(${index})">
+                Remover
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function removerEvento(index) {
+      eventos.splice(index, 1);
+      atualizarTabela();
+    }
+  </script>
+
+</body>
+</html>
